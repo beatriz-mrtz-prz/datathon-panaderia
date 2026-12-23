@@ -109,3 +109,19 @@ def benchmark(con, df: pd.DataFrame, tabla="raw_ventas", metodos=None, repeticio
     r = pd.DataFrame(filas).groupby("metodo", as_index=False)["segundos"].median()
     r["filas_por_segundo"] = (len(df) / r["segundos"]).round().astype(int)
     return r.sort_values("segundos", ignore_index=True)
+
+
+def guardar_predicciones(df: pd.DataFrame) -> int:
+    """Inserta o actualiza en la tabla predicciones. Repetir la carga no duplica filas."""
+    cols = ["fecha", "articulo", "tipo", "prediccion", "modelo", "version"]
+    d = df[cols].assign(fecha=pd.to_datetime(df["fecha"]))
+    con = conectar()
+    try:
+        ejecutar_script(con, "03_predicciones.sql")
+        con.cursor().executemany(
+            _insert(d, "predicciones") + " ON DUPLICATE KEY UPDATE prediccion = VALUES(prediccion), "
+            "modelo = VALUES(modelo), version = VALUES(version), creada = CURRENT_TIMESTAMP", _registros(d))
+        con.commit()
+    finally:
+        con.close()
+    return len(d)

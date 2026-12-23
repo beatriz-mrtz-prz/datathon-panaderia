@@ -19,6 +19,11 @@ INICIO_TEST = "2023-04-19"          # últimos 30 días, igual que en clase
 TIENDA = (36.721477644071705, -4.363132134392174)
 SEMILLA = 42
 
+MLFLOW_URI = os.getenv("MLFLOW_TRACKING_URI", f"sqlite:///{(RAIZ / 'mlflow.db').as_posix()}")
+MLFLOW_ARTEFACTOS = (RAIZ / "mlartifacts").as_uri()
+EXPERIMENTO = "panaderia"
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+
 
 def credenciales() -> dict:
     clave = os.getenv("DB_PASSWORD")

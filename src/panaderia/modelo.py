@@ -1,6 +1,7 @@
 """Modelos, validación temporal y métricas."""
 import numpy as np
 import pandas as pd
+from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.impute import SimpleImputer
@@ -47,6 +48,25 @@ def modelos(cols) -> dict:
 
 
 REFERENCIAS = {"Semana anterior": "semana_1", "Media 4 semanas": "media_4_semanas"}
+
+
+class Referencia(RegressorMixin, BaseEstimator):
+    """Devuelve una columna tal cual, para servir una referencia igual que cualquier otro modelo."""
+
+    def __init__(self, columna="media_4_semanas"):
+        self.columna = columna
+
+    def fit(self, X, y=None):
+        self.n_features_in_ = X.shape[1]
+        return self
+
+    def predict(self, X):
+        return X[self.columna].to_numpy()
+
+
+def crear(nombre: str, cols):
+    """Modelo sin entrenar a partir del nombre que aparece en las comparativas."""
+    return Referencia(REFERENCIAS[nombre]) if nombre in REFERENCIAS else modelos(cols)[nombre]
 
 
 def metricas(y, pred) -> dict:
