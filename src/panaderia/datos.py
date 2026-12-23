@@ -52,3 +52,14 @@ def cargar_ventas_diarias() -> pd.DataFrame:
     except Exception as error:
         print(f"MySQL no disponible ({type(error).__name__}). Origen: ficheros Excel")
         return ventas_diarias(leer_ventas(), leer_calendario())
+
+
+def cargar_calendario() -> pd.DataFrame:
+    """Lee los festivos de MySQL; si no está disponible, del Excel."""
+    try:
+        from .db import leer_sql
+        df = leer_sql("SELECT fecha, festivo FROM raw_calendario")
+        df["fecha"] = pd.to_datetime(df["fecha"])
+        return df
+    except Exception:
+        return leer_calendario()

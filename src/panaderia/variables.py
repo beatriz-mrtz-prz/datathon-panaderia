@@ -56,5 +56,13 @@ def crear_variables(diarias, articulo, calendario, clima=None) -> pd.DataFrame:
     return s.iloc[28:]
 
 
+def variables_siguiente(diarias, articulo, calendario) -> pd.DataFrame:
+    """Una sola fila: las variables del día siguiente al último con ventas."""
+    manana = diarias["fecha"].max() + pd.Timedelta(days=1)
+    fila = pd.DataFrame({"fecha": [manana], "articulo": [articulo], "cantidad": [0.0], "precio": [float("nan")]})
+    base = pd.concat([diarias[["fecha", "articulo", "cantidad", "precio"]], fila], ignore_index=True)
+    return crear_variables(base, articulo, calendario).tail(1).drop(columns="cantidad")
+
+
 def columnas(tabla: pd.DataFrame, sin_grupo: str | None = None) -> list[str]:
     return [c for g, cs in GRUPOS.items() if g != sin_grupo for c in cs if c in tabla.columns]
