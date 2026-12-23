@@ -12,3 +12,9 @@ statsmodels
 matplotlib
 seaborn
 jupyterlab
+mlflow>=3,<4
+fastapi
+uvicorn
+requests
+httpx
+pytest
