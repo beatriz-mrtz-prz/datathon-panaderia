@@ -1,0 +1,14 @@
+pandas>=2.2,<3
+numpy
+openpyxl
+python-calamine
+sqlalchemy>=2.0
+pymysql
+cryptography
+python-dotenv
+meteostat>=1.6,<2
+scikit-learn>=1.4
+statsmodels
+matplotlib
+seaborn
+jupyterlab
